@@ -28,6 +28,7 @@ import org.springframework.validation.MapBindingResult;
 import java.time.LocalDate;
 import java.util.HashMap;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,6 +55,8 @@ class PetValidatorTests {
 
 	private static final LocalDate petBirthDate = LocalDate.of(1990, 1, 1);
 
+	private static final int MAX_NAME_LENGTH = 50;
+
 	@BeforeEach
 	void setUp() {
 		petValidator = new PetValidator();
@@ -76,6 +79,30 @@ class PetValidatorTests {
 	void validate() {
 		petType.setName(petTypeName);
 		pet.setName(petName);
+		pet.setType(petType);
+		pet.setBirthDate(petBirthDate);
+
+		petValidator.validate(pet, errors);
+
+		assertFalse(errors.hasErrors());
+	}
+
+	@Test
+	void acceptsNameAtMaximumLength() {
+		petType.setName(petTypeName);
+		pet.setName("A".repeat(MAX_NAME_LENGTH));
+		pet.setType(petType);
+		pet.setBirthDate(petBirthDate);
+
+		petValidator.validate(pet, errors);
+
+		assertFalse(errors.hasErrors());
+	}
+
+	@Test
+	void acceptsNameShorterThanMaximumLength() {
+		petType.setName(petTypeName);
+		pet.setName("A".repeat(30));
 		pet.setType(petType);
 		pet.setBirthDate(petBirthDate);
 
@@ -125,13 +152,39 @@ class PetValidatorTests {
 		@Test
 		void validateWithLongPetName() {
 			petType.setName(petTypeName);
-			pet.setName("A".repeat(31));
+			pet.setName("A".repeat(MAX_NAME_LENGTH + 1));
 			pet.setType(petType);
 			pet.setBirthDate(petBirthDate);
 
 			petValidator.validate(pet, errors);
 
 			assertTrue(errors.hasFieldErrors("name"));
+		}
+
+		@Test
+		void rejectsNameLongerThanMaximumLength() {
+			petType.setName(petTypeName);
+			pet.setName("A".repeat(MAX_NAME_LENGTH + 1));
+			pet.setType(petType);
+			pet.setBirthDate(petBirthDate);
+
+			petValidator.validate(pet, errors);
+
+			assertTrue(errors.hasFieldErrors("name"));
+			assertEquals("size", errors.getFieldError("name").getCode());
+		}
+
+		@Test
+		void rejectsBlankNameAsRequired() {
+			petType.setName(petTypeName);
+			pet.setName("   ");
+			pet.setType(petType);
+			pet.setBirthDate(petBirthDate);
+
+			petValidator.validate(pet, errors);
+
+			assertTrue(errors.hasFieldErrors("name"));
+			assertEquals("required", errors.getFieldError("name").getCode());
 		}
 
 	}
