@@ -19,7 +19,6 @@ package org.springframework.samples.petclinic.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Optional;
@@ -269,11 +268,8 @@ class ClinicServiceTests {
 		pet2.setName("duplicatepetname"); // Case-insensitive duplicate name
 		pet2.setType(EntityUtils.getById(types, PetType.class, 1));
 		pet2.setBirthDate(LocalDate.now());
-		owner.addPet(pet2);
 
-		assertThrows(DataIntegrityViolationException.class, () -> {
-			this.owners.saveAndFlush(owner);
-		});
+		assertThrows(IllegalArgumentException.class, () -> owner.addPet(pet2));
 	}
 
 	@Test

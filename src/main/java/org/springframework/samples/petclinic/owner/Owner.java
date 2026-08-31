@@ -106,6 +106,16 @@ public class Owner extends Person {
 				return;
 			}
 		}
+		String name = pet.getName();
+		if (name != null) {
+			String trimmedName = name.trim();
+			for (Pet existingPet : getPets()) {
+				String existingName = existingPet.getName();
+				if (existingName != null && existingName.trim().equalsIgnoreCase(trimmedName)) {
+					throw new IllegalArgumentException("Owner already has a pet named '" + trimmedName + "'");
+				}
+			}
+		}
 		getPets().add(pet);
 	}
 
