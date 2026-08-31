@@ -28,6 +28,7 @@ import org.springframework.validation.MapBindingResult;
 import java.time.LocalDate;
 import java.util.HashMap;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -84,6 +85,30 @@ class PetValidatorTests {
 		assertFalse(errors.hasErrors());
 	}
 
+	@Test
+	void validateWithMaxLengthPetName() {
+		petType.setName(petTypeName);
+		pet.setName("A".repeat(50));
+		pet.setType(petType);
+		pet.setBirthDate(petBirthDate);
+
+		petValidator.validate(pet, errors);
+
+		assertFalse(errors.hasErrors());
+	}
+
+	@Test
+	void validateWithThirtyCharacterPetName() {
+		petType.setName(petTypeName);
+		pet.setName("A".repeat(30));
+		pet.setType(petType);
+		pet.setBirthDate(petBirthDate);
+
+		petValidator.validate(pet, errors);
+
+		assertFalse(errors.hasErrors());
+	}
+
 	@Nested
 	class ValidateHasErrors {
 
@@ -97,6 +122,7 @@ class PetValidatorTests {
 			petValidator.validate(pet, errors);
 
 			assertTrue(errors.hasFieldErrors("name"));
+			assertEquals("required", errors.getFieldError("name").getCode());
 		}
 
 		@Test
@@ -125,13 +151,14 @@ class PetValidatorTests {
 		@Test
 		void validateWithLongPetName() {
 			petType.setName(petTypeName);
-			pet.setName("A".repeat(31));
+			pet.setName("A".repeat(51));
 			pet.setType(petType);
 			pet.setBirthDate(petBirthDate);
 
 			petValidator.validate(pet, errors);
 
 			assertTrue(errors.hasFieldErrors("name"));
+			assertEquals("size", errors.getFieldError("name").getCode());
 		}
 
 	}
